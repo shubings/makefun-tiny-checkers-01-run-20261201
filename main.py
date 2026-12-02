@@ -1,6 +1,6 @@
 import json,os,urllib.request as U
 E=os.getenv("MAKEFUN_ENV_URL")
-SQ=[];ST=[];JP=[];NB=[];FB=[];FW=[];PM=[];PK=[]
+SQ=[];ST=[];JP=[];NB=[];FB=[];FW=[];PM=[];PK=[];DR=((0,1),(2,3),(0,1,2,3))
 def IX(r,f):return r*4+f//2 if 0<=r<8 and 0<=f<8 else-1
 for i in range(32):
  r,k=i//4,i%4;f=2*k+(r&1);SQ+=chr(97+f)+str(r+1),;st=[];jp=[];nb=fb=fw=0
@@ -13,7 +13,9 @@ for i in range(32):
  ST+=st,;JP+=jp,;NB+=nb,;FB+=fb,;FW+=fw,
  c=6-abs(2*f-7);PM+=100+(0,3,7,13,21,32,46,0)[r]+2*c+6*(r==0),;PK+=170+3*c+4*(2<=r<=5),
 def B(m):
- while m:b=m&-m;yield b.bit_length()-1;m^=b
+ r=[]
+ while m:b=m&-m;r+=b.bit_length()-1,;m^=b
+ return r
 def ev(st):
  bm,bk,wm,wk=st;o2=bm|bk|wm|wk;e=~o2;s=0
  for i in B(bm):s+=PM[i]+3*(e&FB[i]).bit_count()
@@ -26,7 +28,7 @@ def gen(st,sd):
  far=7-7*sd;caps=[];steps=[]
  def cap(st,i,path,king):
   op=st[2-o]|st[3-o];occ=st[0]|st[1]|st[2]|st[3];moved=0
-  for d in ((0,1),(2,3),(0,1,2,3))[2 if king else sd]:
+  for d in DR[2 if king else sd]:
    j=JP[i][d]
    if j and (op>>j[0])&1 and not (occ>>j[1])&1:
     moved=1;ns=st[:]
@@ -40,7 +42,7 @@ def gen(st,sd):
  for pieces,king in ((om,0),(ok,1)):
   for i in B(pieces):
    cap(st,i,(i,),king)
-   for d in ((0,1),(2,3),(0,1,2,3))[2 if king else sd]:
+   for d in DR[2 if king else sd]:
     s=ST[i][d]
     if s>=0 and not (occ>>s)&1:
      ns=st[:];ns[o+king]^=1<<i;ns[o+1 if not king and s//4==far else o+king]|=1<<s;steps+=((i,s),ns),
@@ -66,7 +68,7 @@ def srch(st,sd,d,a,b,nc,ply):
   v=-srch(st,sd^1,d-3,-b,-b+1,nc+1,ply+1)
   if v>=b:return v
  def sc(m):return (10**7 if tm==m[0] else 0)+(100000+1000*len(m[0])+3000*(st[3-2*sd].bit_count()-m[1][3-2*sd].bit_count()) if isc else 0)
- moves.sort(key=sc,reverse=True)
+ moves.sort(key=sc,reverse=1)
  best=-INF;a0=a
  for ix,m in enumerate(moves):
   v=-srch(m[1],sd^1,d-1,-a-1 if ix else -b,-a,0 if isc else nc+1,ply+1)
@@ -88,7 +90,7 @@ def pick(pos,legal):
  global N,CAP,TT
  TT={};N=0
  np=(st[0]|st[1]|st[2]|st[3]).bit_count()
- CAP=9000+max(0,14-np)*3000
+ CAP=4500+max(0,14-np)*1500
  order=lm;best=lm[0][0]
  for d in range(1,30):
   try:
@@ -97,7 +99,7 @@ def pick(pos,legal):
     v=-srch(m[1],sd^1,d-1,-INF,-a,0 if isc else nc+1,1)
     scored+=(v,s,m),
     if v>a:a=v
-   scored.sort(reverse=True)
+   scored.sort(reverse=1)
    order=[(s,m) for _,s,m in scored];best=order[0][0]
   except TO:break
  return best
