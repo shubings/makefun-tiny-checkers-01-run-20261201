@@ -11,15 +11,15 @@ for i in range(32):
    if d<2:fb|=1<<s
    else:fw|=1<<s
  ST.append(st);JP.append(jp);NB.append(nb);FB.append(fb);FW.append(fw)
- c=6-abs(2*f-7);PM.append((0,3,7,13,21,32,46,0)[r]+2*c+6*(r==0));PK.append(3*c+4*(2<=r<=5))
+ c=6-abs(2*f-7);PM.append(100+(0,3,7,13,21,32,46,0)[r]+2*c+6*(r==0));PK.append(290+3*c+4*(2<=r<=5))
 def B(m):
  while m:b=m&-m;yield b.bit_length()-1;m^=b
 def ev(st):
  bm,bk,wm,wk=st;o2=bm|bk|wm|wk;e=~o2;s=0
- for i in B(bm):s+=100+PM[i]+3*(e&FB[i]).bit_count()
- for i in B(bk):s+=290+PK[i]+3*(e&NB[i]).bit_count()
- for i in B(wm):s-=100+PM[31-i]+3*(e&FW[i]).bit_count()
- for i in B(wk):s-=290+PK[31-i]+3*(e&NB[i]).bit_count()
+ for i in B(bm):s+=PM[i]+3*(e&FB[i]).bit_count()
+ for i in B(bk):s+=PK[i]+3*(e&NB[i]).bit_count()
+ for i in B(wm):s-=PM[31-i]+3*(e&FW[i]).bit_count()
+ for i in B(wk):s-=PK[31-i]+3*(e&NB[i]).bit_count()
  return s+(100*(bm.bit_count()-wm.bit_count())+290*(bk.bit_count()-wk.bit_count()))*(24-o2.bit_count())//32
 def gen(st,sd):
  o=2*sd;om,ok=st[o],st[o+1];occ=st[0]|st[1]|st[2]|st[3]
@@ -89,7 +89,7 @@ def pick(pos,legal):
  global N,CAP,TT,HIST
  TT={};HIST={};N=0
  np=(st[0]|st[1]|st[2]|st[3]).bit_count()
- CAP=14000+max(0,14-np)*7000
+ CAP=6000+max(0,14-np)*2000
  strs={m[0]:s for s,m in lm};order=[m for _,m in lm];best=lm[0][0]
  for d in range(1,30):
   try:
