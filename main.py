@@ -45,36 +45,34 @@ def gen(st,sd):
     if s>=0 and not (occ>>s)&1:
      ns=st[:];ns[o+king]^=1<<i;ns[o+1 if not king and s//4==far else o+king]|=1<<s;steps.append(((i,s),ns))
  return (caps,1) if caps else (steps,0)
-INF=10**9;TT={};HIST={};N=0;CAP=20000
+INF=10**9;TT={};N=0;CAP=20000
 class TO(Exception):pass
 def srch(st,sd,d,a,b,nc,ply):
  global N
  if nc>=40:return 0
  N+=1
  if N>CAP:raise TO
- key=(*st,sd,nc if nc>30 else 0)
- ent=TT.get(key);tm=ent[3] if ent else None
+ key=(*st,sd,nc>20 and nc or 0)
+ ent=TT.get(key);tm=ent and ent[3]
  if ent and ent[0]>=d:
   _,val,fl,_=ent
-  if fl==0:return val
-  if fl==1:a=max(a,val)
-  else:b=min(b,val)
-  if a>=b:return val
+  a=max(a,val) if fl==1 else a;b=min(b,val) if fl==2 else b
+  if fl==0 or a>=b:return val
  moves,isc=gen(st,sd)
  if not moves:return -100000+ply
  if d<=0 and not isc:
   e=ev(st);return e if sd==0 else -e
- def sc(m):return HIST.get(sd*1024+m[0][0]*32+m[0][-1],0)+(10**7 if tm==m[0] else 0)+(100000+1000*len(m[0]) if isc else 0)
+ if d>2 and not isc and ply and st[2*sd]:
+  v=-srch(st,sd^1,d-3,-b,-b+1,nc+1,ply+1)
+  if v>=b:return v
+ def sc(m):return (10**7 if tm==m[0] else 0)+(100000+1000*len(m[0])+3000*(st[3-2*sd].bit_count()-m[1][3-2*sd].bit_count()) if isc else 0)
  moves.sort(key=sc,reverse=True)
  best=-INF;a0=a
  for m in moves:
   v=-srch(m[1],sd^1,d-1,-b,-a,0 if isc else nc+1,ply+1)
   if v>best:best,bmv=v,m[0]
   if v>a:a=v
-  if a>=b:
-   if not isc:
-    hk=sd*1024+m[0][0]*32+m[0][-1];HIST[hk]=HIST.get(hk,0)+d*d
-   break
+  if a>=b:break
  TT[key]=(d,best,2 if best<=a0 else (1 if best>=b else 0),bmv)
  return best
 def pick(pos,legal):
@@ -86,8 +84,8 @@ def pick(pos,legal):
   s="".join(SQ[x] for x in m[0])
   if s in legal:lm.append((s,m))
  if len(lm)<2:return lm[0][0] if lm else legal[0]
- global N,CAP,TT,HIST
- TT={};HIST={};N=0
+ global N,CAP,TT
+ TT={};N=0
  np=(st[0]|st[1]|st[2]|st[3]).bit_count()
  CAP=6000+max(0,14-np)*2000
  strs={m[0]:s for s,m in lm};order=[m for _,m in lm];best=lm[0][0]
