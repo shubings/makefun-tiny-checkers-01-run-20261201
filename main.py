@@ -1,7 +1,7 @@
 import json,os,urllib.request as U
 E=os.getenv("MAKEFUN_ENV_URL")
 SQ=[];ST=[];JP=[];NB=[];FB=[];FW=[];PM=[];PK=[]
-def IX(r,f):return r*4+f//2 if 0<=r<8 and 0<=f<8 else -1
+def IX(r,f):return r*4+f//2 if 0<=r<8 and 0<=f<8 else-1
 for i in range(32):
  r,k=i//4,i%4;f=2*k+(r&1);SQ.append(chr(97+f)+str(r+1));st=[];jp=[];nb=fb=fw=0
  for d,(dr,df) in enumerate(((1,-1),(1,1),(-1,-1),(-1,1))):
@@ -53,8 +53,8 @@ def srch(st,sd,d,a,b,nc,ply):
  N+=1
  if N>CAP:raise TO
  key=(*st,sd,nc if nc>30 else 0)
- ent=TT.get(key,(-1,0,0,None));tm=ent[3]
- if ent[0]>=d:
+ ent=TT.get(key);tm=ent[3] if ent else None
+ if ent and ent[0]>=d:
   _,val,fl,_=ent
   if fl==0:return val
   if fl==1:a=max(a,val)
@@ -66,7 +66,7 @@ def srch(st,sd,d,a,b,nc,ply):
   e=ev(st);return e if sd==0 else -e
  def sc(m):return HIST.get(sd*1024+m[0][0]*32+m[0][-1],0)+(10**7 if tm==m[0] else 0)+(100000+1000*len(m[0]) if isc else 0)
  moves.sort(key=sc,reverse=True)
- best=-INF;bmv=None;a0=a
+ best=-INF;a0=a
  for m in moves:
   v=-srch(m[1],sd^1,d-1,-b,-a,0 if isc else nc+1,ply+1)
   if v>best:best,bmv=v,m[0]
