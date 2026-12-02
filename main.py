@@ -53,7 +53,7 @@ def srch(st,sd,d,a,b,nc,ply):
  N+=1
  if N>CAP:raise TO
  key=(*st,sd,nc if nc>30 else 0)
- ent=TT.get(key,(0,0,0,None));tm=ent[3]
+ ent=TT.get(key,(-1,0,0,None));tm=ent[3]
  if ent[0]>=d:
   _,val,fl,_=ent
   if fl==0:return val
