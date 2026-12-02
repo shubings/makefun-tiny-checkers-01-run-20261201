@@ -3,15 +3,15 @@ E=os.getenv("MAKEFUN_ENV_URL")
 SQ=[];ST=[];JP=[];NB=[];FB=[];FW=[];PM=[];PK=[]
 def IX(r,f):return r*4+f//2 if 0<=r<8 and 0<=f<8 else-1
 for i in range(32):
- r,k=i//4,i%4;f=2*k+(r&1);SQ.append(chr(97+f)+str(r+1));st=[];jp=[];nb=fb=fw=0
+ r,k=i//4,i%4;f=2*k+(r&1);SQ+=chr(97+f)+str(r+1),;st=[];jp=[];nb=fb=fw=0
  for d,(dr,df) in enumerate(((1,-1),(1,1),(-1,-1),(-1,1))):
   s=IX(r+dr,f+df);s2=IX(r+2*dr,f+2*df);st.append(s);jp.append((s,s2) if s>=0 and s2>=0 else None)
   if s>=0:
    nb|=1<<s
    if d<2:fb|=1<<s
    else:fw|=1<<s
- ST.append(st);JP.append(jp);NB.append(nb);FB.append(fb);FW.append(fw)
- c=6-abs(2*f-7);PM.append(100+(0,3,7,13,21,32,46,0)[r]+2*c+6*(r==0));PK.append(290+3*c+4*(2<=r<=5))
+ ST+=st,;JP+=jp,;NB+=nb,;FB+=fb,;FW+=fw,
+ c=6-abs(2*f-7);PM+=100+(0,3,7,13,21,32,46,0)[r]+2*c+6*(r==0),;PK+=170+3*c+4*(2<=r<=5),
 def B(m):
  while m:b=m&-m;yield b.bit_length()-1;m^=b
 def ev(st):
@@ -20,7 +20,7 @@ def ev(st):
  for i in B(bk):s+=PK[i]+3*(e&NB[i]).bit_count()
  for i in B(wm):s-=PM[31-i]+3*(e&FW[i]).bit_count()
  for i in B(wk):s-=PK[31-i]+3*(e&NB[i]).bit_count()
- return s+(100*(bm.bit_count()-wm.bit_count())+290*(bk.bit_count()-wk.bit_count()))*(24-o2.bit_count())//32
+ return s+(100*(bm.bit_count()-wm.bit_count())+170*(bk.bit_count()-wk.bit_count()))*(24-o2.bit_count())//32
 def gen(st,sd):
  o=2*sd;om,ok=st[o],st[o+1];occ=st[0]|st[1]|st[2]|st[3]
  far=7-7*sd;caps=[];steps=[]
@@ -43,7 +43,7 @@ def gen(st,sd):
    for d in ((0,1),(2,3),(0,1,2,3))[2 if king else sd]:
     s=ST[i][d]
     if s>=0 and not (occ>>s)&1:
-     ns=st[:];ns[o+king]^=1<<i;ns[o+1 if not king and s//4==far else o+king]|=1<<s;steps.append(((i,s),ns))
+     ns=st[:];ns[o+king]^=1<<i;ns[o+1 if not king and s//4==far else o+king]|=1<<s;steps+=((i,s),ns),
  return (caps,1) if caps else (steps,0)
 INF=10**9;TT={};N=0;CAP=20000
 class TO(Exception):pass
@@ -68,8 +68,9 @@ def srch(st,sd,d,a,b,nc,ply):
  def sc(m):return (10**7 if tm==m[0] else 0)+(100000+1000*len(m[0])+3000*(st[3-2*sd].bit_count()-m[1][3-2*sd].bit_count()) if isc else 0)
  moves.sort(key=sc,reverse=True)
  best=-INF;a0=a
- for m in moves:
-  v=-srch(m[1],sd^1,d-1,-b,-a,0 if isc else nc+1,ply+1)
+ for ix,m in enumerate(moves):
+  v=-srch(m[1],sd^1,d-1,-a-1 if ix else -b,-a,0 if isc else nc+1,ply+1)
+  if ix and a<v<b:v=-srch(m[1],sd^1,d-1,-b,-a,0 if isc else nc+1,ply+1)
   if v>best:best,bmv=v,m[0]
   if v>a:a=v
   if a>=b:break
@@ -88,16 +89,16 @@ def pick(pos,legal):
  TT={};N=0
  np=(st[0]|st[1]|st[2]|st[3]).bit_count()
  CAP=6000+max(0,14-np)*2000
- strs={m[0]:s for s,m in lm};order=[m for _,m in lm];best=lm[0][0]
+ order=lm;best=lm[0][0]
  for d in range(1,30):
   try:
    scored=[];a=-INF
-   for m in order:
+   for s,m in order:
     v=-srch(m[1],sd^1,d-1,-INF,-a,0 if isc else nc+1,1)
-    scored.append((v,m))
+    scored+=(v,s,m),
     if v>a:a=v
    scored.sort(reverse=True)
-   order=[m for _,m in scored];best=strs[order[0][0]]
+   order=[(s,m) for _,s,m in scored];best=order[0][0]
   except TO:break
  return best
 def post(p,b):return json.load(U.urlopen(U.Request(E+p,data=json.dumps(b).encode(),headers={"content-type":"application/json"})))
