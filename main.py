@@ -88,7 +88,7 @@ def pick(pos,legal):
  global N,CAP,TT
  TT={};N=0
  np=(st[0]|st[1]|st[2]|st[3]).bit_count()
- CAP=6000+max(0,14-np)*2000
+ CAP=9000+max(0,14-np)*3000
  order=lm;best=lm[0][0]
  for d in range(1,30):
   try:
